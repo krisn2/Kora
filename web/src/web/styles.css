@@ -1,0 +1,1001 @@
+/* Brand typefaces, self-hosted and version-pinned (ADR-099).
+ *
+ * These used to be one `@import url("https://fonts.googleapis.com/css2?...")`.
+ * That made the rasterised glyphs — and therefore all 78 pixel baselines and the
+ * font-provenance gate — a function of whatever Google's CDN served that minute,
+ * an input this repo did not version and could not diff. It broke exactly the way
+ * you would expect: `visual` and `fonts` both went red on main with no change to
+ * any file under packages/web, because upstream Fraunces moved.
+ *
+ * @fontsource-variable ships the same Google Fonts binaries from npm, pinned in
+ * bun.lock, bundled by Vite and served same-origin. `standard` = the opsz + wght
+ * axes, i.e. what the CSS2 endpoint returned by default; the italic sheet is
+ * separate because Fraunces ships italics as a second file.
+ *
+ * DO NOT REINTRODUCE A CDN @import. blockOffOrigin() in e2e-visual/_settle.ts now
+ * aborts every off-origin request with no font exemption, so a CDN font would
+ * fail the visual suite rather than quietly move the baselines again. */
+@import "@fontsource-variable/fraunces/standard.css";
+@import "@fontsource-variable/fraunces/standard-italic.css";
+@import "@fontsource-variable/inter-tight/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Fraunces Variable", "Fraunces", ui-serif, serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Vent brand tokens */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ember: var(--ember);
+  --color-ember-soft: var(--ember-soft);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+
+  /* kora semantic status set — only defined inside .theme-kora, so these
+     utilities (bg-success-soft, text-warning, …) are for product surfaces only */
+  --color-success: var(--kora-success);
+  --color-success-soft: var(--kora-success-soft);
+  --color-warning: var(--kora-warning);
+  --color-warning-soft: var(--kora-warning-soft);
+  --color-error: var(--kora-error);
+  --color-error-soft: var(--kora-error-soft);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Vent brand palette — warm, editorial, paper/ink/ember family */
+  --paper: oklch(0.95 0.015 80);
+  --paper-2: oklch(0.91 0.02 75);
+  --ink: oklch(0.19 0.01 55);
+  --ink-soft: oklch(0.4 0.015 55);
+  --ember: oklch(0.53 0.19 35);
+  --ember-soft: oklch(0.83 0.05 40);
+  --signal: oklch(0.48 0.09 155);
+  --signal-soft: oklch(0.86 0.04 155);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(0.97 0.01 80);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.97 0.01 80);
+  --popover-foreground: var(--ink);
+  --primary: var(--ember);
+  --primary-foreground: oklch(0.98 0.01 80);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--signal-soft);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.85 0.02 75);
+  --input: oklch(0.85 0.02 75);
+  --ring: var(--ember);
+  --chart-1: var(--ember);
+  --chart-2: var(--signal);
+  --chart-3: oklch(0.6 0.118 184.704);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: var(--paper-2);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ember);
+  --sidebar-primary-foreground: oklch(0.98 0.01 80);
+  --sidebar-accent: var(--signal-soft);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: oklch(0.85 0.02 75);
+  --sidebar-ring: var(--ember);
+}
+
+.dark {
+  --background: var(--ink);
+  --foreground: var(--paper);
+  --card: oklch(0.24 0.015 55);
+  --card-foreground: var(--paper);
+  --popover: oklch(0.24 0.015 55);
+  --popover-foreground: var(--paper);
+  --primary: var(--ember);
+  --primary-foreground: var(--paper);
+  --secondary: oklch(0.28 0.015 55);
+  --secondary-foreground: var(--paper);
+  --muted: oklch(0.28 0.015 55);
+  --muted-foreground: oklch(0.68 0.02 60);
+  --accent: oklch(0.3 0.04 155);
+  --accent-foreground: var(--paper);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--ember);
+  --chart-1: var(--ember);
+  --chart-2: var(--signal);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.22 0.015 55);
+  --sidebar-foreground: var(--paper);
+  --sidebar-primary: var(--ember);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: oklch(0.3 0.04 155);
+  --sidebar-accent-foreground: var(--paper);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: var(--ember);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Horizontal-overflow guard — decorative absolutely-positioned hero
+     elements, wide inline SVGs, and long unbroken words (URLs, emails,
+     merchant IDs) all have a habit of nudging the layout past 100vw on
+     narrow viewports, which surfaces as a stray horizontal scrollbar and
+     a broken mobile hero. Applied on `html` so it doesn't fight with
+     any `position: fixed` toast/dialog/sheet root (which position
+     against the viewport, not the html clip box). Content-scroll inside
+     its own container (see `.overflow-x-auto` wrappers on data tables
+     and the pricing comparison) still works — this only kills accidental
+     page-level bleed. */
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  code,
+  pre,
+  .font-mono-label {
+    font-family: var(--font-mono);
+  }
+
+  /* Anchor-jump offset — MarketingNav is `fixed h-[66px]`, the app-shell
+     mobile topbar is `sticky h-12`. Section landings via `/#waitlist` or
+     `/pricing#compare` used to slide the section title under the nav.
+     Applied to every `[id]` because sections, headings, and inline
+     anchor targets all get jumped to. */
+  [id] {
+    scroll-margin-top: 96px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Long-word wrap fallback — prevents a monster URL or a base-64 blob
+     pasted into a call transcript from stretching a card off-screen.
+     Deliberately at the paragraph/body level, not inputs. */
+  p,
+  li,
+  dd,
+  dt,
+  blockquote,
+  figcaption {
+    overflow-wrap: anywhere;
+  }
+}
+
+@keyframes logo-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-logo-marquee {
+  animation: logo-marquee 28s linear infinite;
+}
+
+/* Skeleton-to-content swap: brief crossfade, not an abrupt pop (UI-DESIGN-BRIEF) */
+@keyframes content-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.content-fade-in {
+  animation: content-fade 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes loading-bar {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  50% {
+    transform: scaleX(0.7);
+    transform-origin: left;
+  }
+
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.loading-bar {
+  animation: loading-bar 1.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes pulse-dot {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* ─── Voice orb (agent-preview/VoiceOrb.tsx) — 3-blob morph + glow ─────────
+   2026-07-18: matches the marketing site's demo-widget orb aesthetic
+   (AgentDemoWidget.tsx's DemoOrb) so the in-app preview and public demo feel
+   like the same product. Blobs always breathe gently at rest; switch to a
+   faster organic morph once `state` is listening/speaking/thinking — the
+   live audio `level` scales the whole cluster on top via an inline
+   transform on the wrapper in VoiceOrb.tsx, not these keyframes, so real
+   reactivity and the always-on idle motion never fight over one transform. */
+.voice-orb-container {
+  filter: blur(0px);
+  transition: filter 0.4s ease, transform 100ms ease-out;
+}
+
+.voice-orb-container--active {
+  filter: blur(1px);
+}
+
+.voice-orb-blob {
+  position: absolute;
+  border-radius: 50%;
+  transition: background-color 0.3s ease, opacity 0.3s ease;
+}
+
+.voice-orb-blob--1 {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  animation: voiceOrbBreathe 4s ease-in-out infinite;
+}
+
+.voice-orb-blob--2 {
+  width: 78%;
+  height: 78%;
+  top: 8%;
+  left: 18%;
+  animation: voiceOrbBreathe 4s ease-in-out infinite 0.8s;
+}
+
+.voice-orb-blob--3 {
+  width: 58%;
+  height: 58%;
+  top: 24%;
+  left: 14%;
+  animation: voiceOrbBreathe 4s ease-in-out infinite 1.6s;
+}
+
+@keyframes voiceOrbBreathe {
+
+  0%,
+  100% {
+    transform: scale(0.96) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1.04) rotate(4deg);
+  }
+}
+
+.voice-orb-blob--active.voice-orb-blob--1 {
+  animation: voiceOrbMorph1 1.6s ease-in-out infinite;
+}
+
+.voice-orb-blob--active.voice-orb-blob--2 {
+  animation: voiceOrbMorph2 2s ease-in-out infinite;
+}
+
+.voice-orb-blob--active.voice-orb-blob--3 {
+  animation: voiceOrbMorph3 2.4s ease-in-out infinite;
+}
+
+@keyframes voiceOrbMorph1 {
+
+  0%,
+  100% {
+    transform: scale(1) translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: scale(1.12) translate(4%, -3%) rotate(6deg);
+  }
+
+  50% {
+    transform: scale(0.94) translate(-3%, 4%) rotate(-4deg);
+  }
+
+  75% {
+    transform: scale(1.06) translate(3%, 2%) rotate(3deg);
+  }
+}
+
+@keyframes voiceOrbMorph2 {
+
+  0%,
+  100% {
+    transform: scale(1) translate(0, 0) rotate(0deg);
+  }
+
+  33% {
+    transform: scale(1.16) translate(-4%, 3%) rotate(-5deg);
+  }
+
+  66% {
+    transform: scale(0.9) translate(3%, -3%) rotate(5deg);
+  }
+}
+
+@keyframes voiceOrbMorph3 {
+
+  0%,
+  100% {
+    transform: scale(1) translate(0, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: scale(0.86) translate(5%, 4%) rotate(-4deg);
+  }
+
+  50% {
+    transform: scale(1.18) translate(-4%, -3%) rotate(4deg);
+  }
+
+  75% {
+    transform: scale(0.94) translate(2%, 3%) rotate(-2deg);
+  }
+}
+
+.voice-orb-glow--pulse {
+  animation: voiceOrbGlowPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes voiceOrbGlowPulse {
+
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.slide-in-right {
+  animation: slide-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.scale-in {
+  animation: scale-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--confetti-angle, 0deg)) translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--confetti-angle, 0deg)) translateY(-60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * kora product theme (ADR-032, recolored ADR-039, light/dark fixed
+ * ADR-044) — scoped via `.theme-kora`, applied at the root layout of
+ * /dashboard (admin panel) and /app (merchant dashboard) ONLY. Deliberately
+ * separate from the `:root`/`.dark` tokens above, which belong to the
+ * public marketing/waitlist page (editorial serif, paper/ink/ember) —
+ * that page isn't part of kora's product surface and is left untouched.
+ * Every actual kora screen should have `.theme-kora` on its root
+ * element.
+ *
+ * Bug fixed here (ADR-044): `.theme-kora` (no `.dark`) previously WAS the
+ * dark monochrome palette itself, and `.theme-kora.dark` held an
+ * unrelated leftover warm/purple theme from the original ADR-032 round
+ * (chroma 0.014-0.019, a blue-violet accent hue) that ADR-039's "recolor to
+ * monochrome" pass never actually touched. Net effect: the default/light
+ * state rendered near-black, and toggling to "dark" made it warmer and
+ * purple-accented instead of darker and monochrome — backwards from what
+ * "light = white, dark = black/grey" means. Fixed by making base
+ * `.theme-kora` the actual light-monochrome variant (white background,
+ * near-black text) and moving the correct near-black monochrome palette
+ * into `.theme-kora.dark` where it always belonged. The old warm/purple
+ * block is gone, not just unreferenced.
+ *
+ * Direction (unchanged from ADR-039): monochrome in both modes — only
+ * lightness varies, zero brand/accent hue anywhere including primary
+ * buttons and the active-nav state (inverted black-on-white / white-on-black
+ * instead of a color). The one deliberate exception is the semantic
+ * error/success/warning set — those stay distinct hues in both modes on
+ * purpose (compliance/call-outcome status needs to be scannable at a
+ * glance).
+ */
+.theme-kora {
+  --radius: 0.75rem;
+  /* 12px — clearly rounded corners across cards/inputs/buttons */
+
+  /* Monochrome surfaces — faint warm tint on background for texture warmth */
+  --kora-paper: oklch(0.985 0.003 80);
+  /* warm near-white */
+  --kora-paper-2: oklch(0.995 0.001 80);
+  /* elevated card surface — brighter than bg */
+  --kora-ink: oklch(0.14 0 0);
+  --kora-ink-soft: oklch(0.46 0 0);
+  --kora-border: oklch(0.88 0.004 80);
+  /* warm-tinted border */
+
+  /* Accent */
+  --kora-accent: oklch(0.14 0 0);
+  --kora-accent-soft: oklch(0.92 0 0);
+  --kora-accent-foreground: oklch(0.99 0 0);
+
+  /* Shadow tokens — components lift off the background */
+  --kora-shadow-card: 0 1px 2px oklch(0 0 0 / 0.05), 0 4px 16px oklch(0 0 0 / 0.04);
+  --kora-shadow-card-hover: 0 2px 4px oklch(0 0 0 / 0.07), 0 8px 24px oklch(0 0 0 / 0.06);
+  --kora-shadow-sidebar: 1px 0 0 oklch(0 0 0 / 0.06), 8px 0 30px oklch(0 0 0 / 0.11), 2px 0 6px oklch(0 0 0 / 0.06);
+  --kora-shadow-elevated: 0 4px 20px oklch(0 0 0 / 0.1), 0 1px 4px oklch(0 0 0 / 0.06);
+
+  /* Status */
+  --kora-success: oklch(0.52 0.14 150);
+  --kora-success-soft: oklch(0.93 0.05 150);
+  --kora-warning: oklch(0.62 0.15 80);
+  --kora-warning-soft: oklch(0.93 0.07 80);
+  --kora-error: oklch(0.55 0.2 25);
+  --kora-error-soft: oklch(0.93 0.06 25);
+
+  --background: var(--kora-paper);
+  --foreground: var(--kora-ink);
+  --card: var(--kora-paper-2);
+  --card-foreground: var(--kora-ink);
+  --popover: var(--kora-paper-2);
+  --popover-foreground: var(--kora-ink);
+  --primary: var(--kora-accent);
+  --primary-foreground: var(--kora-accent-foreground);
+  --secondary: oklch(0.95 0.002 80);
+  --secondary-foreground: var(--kora-ink);
+  --muted: oklch(0.95 0.002 80);
+  --muted-foreground: var(--kora-ink-soft);
+  --accent: var(--kora-accent-soft);
+  --accent-foreground: var(--kora-ink);
+  --destructive: var(--kora-error);
+  --border: var(--kora-border);
+  --input: var(--kora-border);
+  --ring: oklch(0.55 0 0);
+  --sidebar: oklch(0.955 0.004 80);
+  /* warm sidebar bg — clearly recessed vs paper (0.985) and cards (0.995) */
+  --sidebar-foreground: var(--kora-ink);
+  --sidebar-primary: var(--kora-accent);
+  --sidebar-primary-foreground: var(--kora-accent-foreground);
+  --sidebar-accent: oklch(0.92 0.004 80);
+  /* active/hover pill — darker fill that reads on the tinted sidebar */
+  --sidebar-accent-foreground: var(--kora-ink);
+  --sidebar-border: oklch(0.88 0.004 80);
+  --sidebar-ring: oklch(0.55 0 0);
+
+  /* Utility vars for inline style references (e.g. status dots) */
+  --kora-success-color: var(--kora-success);
+  --kora-warning-color: var(--kora-warning);
+  --kora-error-color: var(--kora-error);
+}
+
+/*
+ * Density variants (UI-DESIGN-BRIEF "Density" section) — same components,
+ * different spacing. `.shell-dense` = admin panel (/dashboard), ops staff,
+ * data-grid-first; `.shell-spacious` = merchant app (/app), generous
+ * whitespace. Applied on the same root element as `.theme-kora`.
+ */
+.shell-dense {
+  --shell-page-px: 1.5rem;
+  --shell-page-py: 1.5rem;
+  --shell-page-max-w: 82rem;
+  --shell-row-py: 0.4375rem;
+  /* 7px — tight table rows */
+  --shell-card-gap: 0.75rem;
+  --shell-section-gap: 1.25rem;
+}
+
+.shell-spacious {
+  --shell-page-px: 2rem;
+  --shell-page-py: 2.5rem;
+  --shell-page-max-w: 68rem;
+  --shell-row-py: 0.75rem;
+  --shell-card-gap: 1.25rem;
+  --shell-section-gap: 2rem;
+}
+
+/* ─── Grain / texture overlay — soft warm background texture both modes ───── */
+.theme-kora {
+  position: relative;
+}
+
+.theme-kora::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+.theme-kora.dark::before {
+  /* Readability/paper-texture fix (2026-07-18) — `overlay` against an
+     L≈0.13-0.14 base compresses the noise texture to near-invisible
+     (confirmed via computed styles + a rendered screenshot: opacity/blend
+     were applied correctly, the *result* just wasn't perceptible at that
+     base lightness). `screen` only ever lightens, so the fractal noise
+     shows as faint light grain flecks on the dark paper instead of
+     vanishing into it — the standard technique for grain-on-dark. */
+  opacity: 0.05;
+  mix-blend-mode: screen;
+}
+
+.theme-kora>* {
+  position: relative;
+  z-index: 1;
+}
+
+/* Radix portals (Dialog/Sheet/Popover/Tooltip content) mount as direct
+ * children of <body> too — see body-theme-sync.ts's doc comment on why
+ * .theme-kora lives on <body>. The broad ">* { position: relative }"
+ * rule above was clobbering their own position:fixed (same specificity,
+ * source-order win), which silently rendered dialogs off-screen — e.g.
+ * EnterpriseDialog on the marketing pages. Higher-specificity override so
+ * portalled overlay/content keeps its real position scheme.
+ *
+ * [data-sonner-toaster] added 2026-07-16: the same bug, just not caught
+ * yet — <Toaster> (sonner) is NOT a real DOM portal (it renders wherever
+ * it's placed in the React tree, e.g. as a direct child of AppShell's
+ * `.theme-kora` div), so its own `position: fixed` was losing this exact
+ * specificity tie and getting flattened to `position: relative`. Instead
+ * of floating fixed at the viewport corner, every toast laid out in normal
+ * document flow — pushed down below the sidebar/content, appearing well
+ * below the fold ("toasts load below the cards and frame"). */
+.theme-kora>[role="dialog"],
+.theme-kora>[role="alertdialog"],
+.theme-kora>[data-radix-popper-content-wrapper],
+.theme-kora>[data-slot="dialog-overlay"],
+.theme-kora>[data-slot="sheet-overlay"],
+.theme-kora>[data-slot="sheet-content"],
+.theme-kora>[data-sonner-toaster] {
+  position: fixed;
+}
+
+/* ─── Card elevation system ─────────────────────────────────────────────── */
+
+/* Standard elevated card — white/dark surface with shadow lifting above bg */
+.theme-kora .card-kora {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--kora-shadow-card);
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-kora .card-kora:where([data-interactive], a, button) {
+  cursor: pointer;
+}
+
+.theme-kora .card-kora[data-interactive]:hover,
+.theme-kora a.card-kora:hover {
+  box-shadow: var(--kora-shadow-card-hover);
+  transform: translateY(-2px);
+  border-color: oklch(0.78 0.004 80);
+}
+
+.theme-kora.dark .card-kora[data-interactive]:hover,
+.theme-kora.dark a.card-kora:hover {
+  border-color: oklch(0.38 0.002 240);
+}
+
+/* Agent editor content card — glass-depth above dark background */
+.theme-kora.dark .card-kora--editor {
+  background: oklch(0.16 0.003 240 / 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid oklch(1 0 0 / 0.1);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 8px 32px oklch(0 0 0 / 0.3), 0 2px 8px oklch(0 0 0 / 0.2);
+}
+
+.theme-kora .card-kora--editor {
+  border-radius: var(--radius-xl);
+}
+
+/* ─── Toast redesign ─────────────────────────────────────────────────────── */
+.theme-kora [data-sonner-toaster] [data-sonner-toast] {
+  --normal-bg: var(--kora-paper-2);
+  --normal-text: var(--kora-ink);
+  --normal-border: var(--kora-border);
+  border-radius: var(--radius) !important;
+  box-shadow: var(--kora-shadow-elevated) !important;
+  border: 1px solid var(--border) !important;
+  border-left-width: 1px !important;
+  padding: 12px 14px !important;
+}
+
+.theme-kora [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  border-left: 3px solid var(--kora-success) !important;
+}
+
+.theme-kora [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  border-left: 3px solid var(--kora-error) !important;
+}
+
+.theme-kora [data-sonner-toaster] [data-sonner-toast][data-type="warning"] {
+  border-left: 3px solid var(--kora-warning) !important;
+}
+
+/* ─── Row hover lift ─────────────────────────────────────────────────────── */
+.theme-kora .row-hover:hover {
+  border-color: oklch(0.4 0 0);
+}
+
+/* ─── Edge accent — semantic left-border on list items for status ─────────── */
+.edge-success {
+  border-left: 3px solid var(--kora-success);
+}
+
+.edge-error {
+  border-left: 3px solid var(--kora-error);
+}
+
+.edge-warning {
+  border-left: 3px solid var(--kora-warning);
+}
+
+.edge-muted {
+  border-left: 3px solid oklch(0.88 0.004 80);
+}
+
+/* ─── Semantic status background utility classes ──────────────────────────── */
+.bg-kora-success {
+  background-color: var(--kora-success);
+}
+
+.bg-kora-warning {
+  background-color: var(--kora-warning);
+}
+
+.bg-kora-error {
+  background-color: var(--kora-error);
+}
+
+.text-kora-success {
+  color: var(--kora-success);
+}
+
+.text-kora-warning {
+  color: var(--kora-warning);
+}
+
+.text-kora-error {
+  color: var(--kora-error);
+}
+
+.border-kora-success {
+  border-color: var(--kora-success);
+}
+
+/* ─── Interactive card hover lift ──────────────────────────────────────────── */
+.theme-kora .card-lift {
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-kora .card-lift:hover {
+  box-shadow: var(--kora-shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* Shorthand: action card = kora card + hover lift */
+.theme-kora .card-action {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--kora-shadow-card);
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.theme-kora .card-action:hover {
+  box-shadow: var(--kora-shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* Input + select focus — use ring token */
+.theme-kora input:focus-visible,
+.theme-kora select:focus-visible,
+.theme-kora textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* ─── Button micro-interactions ──────────────────────────────────────────── */
+.theme-kora button:active:not(:disabled),
+.theme-kora [role="button"]:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.theme-kora.dark {
+  /* Readability/paper-texture fix (2026-07-18) — the previous values were
+     near-desaturated blue-black (chroma 0.003, hue 240) with only a 0.055
+     lightness gap between page background and card surface. That read as
+     flat/steel, not "paper," and gave the grain overlay below almost no
+     depth to work with (overlay blend on an L=0.13 base compresses to a
+     near-invisible effect — confirmed directly via computed styles, not
+     guessed). Fix: warm the hue to match light mode's paper family (80,
+     not 240), widen the paper/paper-2 gap so cards visibly lift off the
+     page, and lighten muted text enough to read clearly while staying
+     visually secondary to full-strength ink. */
+  --kora-paper: oklch(0.14 0.006 80);
+  /* warm near-black, not steel-blue */
+  --kora-paper-2: oklch(0.225 0.007 80);
+  /* card surface — clearly lifted, not just +0.055 */
+  --kora-ink: oklch(0.93 0 0);
+  --kora-ink-soft: oklch(0.71 0.004 80);
+  /* was 0.62 — too dim against near-black; still secondary vs 0.93 */
+  --kora-border: oklch(0.32 0.006 80);
+  /* was 0.27 — clearer card/section edges */
+
+  --kora-accent: oklch(0.93 0 0);
+  --kora-accent-soft: oklch(0.22 0.003 240);
+  --kora-accent-foreground: oklch(0.13 0 0);
+
+  /* Shadow tokens for dark mode */
+  --kora-shadow-card: 0 1px 3px oklch(0 0 0 / 0.4), 0 4px 16px oklch(0 0 0 / 0.3);
+  --kora-shadow-card-hover: 0 2px 6px oklch(0 0 0 / 0.5), 0 8px 24px oklch(0 0 0 / 0.35);
+  --kora-shadow-sidebar: 1px 0 0 oklch(0 0 0 / 0.55), 10px 0 34px oklch(0 0 0 / 0.5), 2px 0 8px oklch(0 0 0 / 0.4);
+  --kora-shadow-elevated: 0 4px 20px oklch(0 0 0 / 0.5), 0 1px 4px oklch(0 0 0 / 0.3);
+
+  --kora-success: oklch(0.6 0.14 150);
+  --kora-success-soft: oklch(0.25 0.06 150);
+  --kora-warning: oklch(0.75 0.15 80);
+  --kora-warning-soft: oklch(0.28 0.07 80);
+  --kora-error: oklch(0.62 0.2 25);
+  --kora-error-soft: oklch(0.26 0.07 25);
+
+  --background: var(--kora-paper);
+  --foreground: var(--kora-ink);
+  --card: var(--kora-paper-2);
+  --card-foreground: var(--kora-ink);
+  --popover: var(--kora-paper-2);
+  --popover-foreground: var(--kora-ink);
+  --primary: var(--kora-accent);
+  --primary-foreground: var(--kora-accent-foreground);
+  --secondary: var(--kora-paper-2);
+  --secondary-foreground: var(--kora-ink);
+  --muted: var(--kora-paper-2);
+  --muted-foreground: var(--kora-ink-soft);
+  --accent: var(--kora-accent-soft);
+  --accent-foreground: var(--kora-ink);
+  --destructive: var(--kora-error);
+  --border: var(--kora-border);
+  --input: var(--kora-border);
+  --ring: oklch(0.5 0 0);
+  --sidebar: oklch(0.1 0.003 240);
+  --sidebar-foreground: var(--kora-ink);
+  --sidebar-primary: var(--kora-accent);
+  --sidebar-primary-foreground: var(--kora-accent-foreground);
+  --sidebar-accent: var(--kora-accent-soft);
+  --sidebar-accent-foreground: var(--kora-ink);
+  --sidebar-border: var(--kora-border);
+  --sidebar-ring: oklch(0.5 0 0);
+}
+
+/* ─── Sidebar mobile sheet — spring open/close ───────────────────────────── */
+.theme-kora [data-slot="sheet-content"][data-side="left"] {
+  transform-origin: left center;
+}
+
+.theme-kora [data-slot="sheet-content"][data-state="open"] {
+  animation: sidebar-slide-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.theme-kora [data-slot="sheet-content"][data-state="closed"] {
+  animation: sidebar-slide-out 0.22s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes sidebar-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sidebar-slide-out {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ─── Input / select / textarea — shared field style ──────────────────────── */
+.theme-kora input::placeholder,
+.theme-kora textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+/* ─── Shadow/spacing utilities — replaces repeated inline styles ─────────── */
+@layer utilities {
+  .shadow-kora-card {
+    box-shadow: var(--kora-shadow-card);
+  }
+
+  .shadow-kora-elevated {
+    box-shadow: var(--kora-shadow-elevated);
+  }
+
+  .shadow-kora-card-hover {
+    box-shadow: var(--kora-shadow-card-hover);
+  }
+
+  .shadow-kora-sidebar {
+    box-shadow: var(--kora-shadow-sidebar);
+  }
+
+  .mb-shell-section {
+    margin-bottom: var(--shell-section-gap);
+  }
+
+  .py-shell-row {
+    padding-top: var(--shell-row-py);
+    padding-bottom: var(--shell-row-py);
+  }
+}
+
+/* ─── Select option — match card bg ──────────────────────────────────────── */
+.theme-kora select option {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* ─── Toaster Notification Overlay ───────────────────────────────────────── */
+[data-sonner-toaster],
+.toaster {
+  z-index: 99999 !important;
+}

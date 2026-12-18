@@ -1,0 +1,54 @@
+[project]
+name = "kora-py"
+version = "0.1.0"
+description = "Scalable company/agency voice-AI calling platform"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kora-api",
+    "kora-worker",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.4",
+    "mypy==2.4.1",
+    "httpx==0.28.1",
+]
+
+[tool.uv.workspace]
+members = [
+    "apps/*",
+    "packages/*",
+]
+
+[tool.uv.sources]
+kora-shared = { workspace = true }
+kora-storage = { workspace = true }
+kora-compliance = { workspace = true }
+kora-providers = { workspace = true }
+kora-voice-engine = { workspace = true }
+kora-workflows = { workspace = true }
+kora-api = { workspace = true }
+kora-worker = { workspace = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+

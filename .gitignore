@@ -1,0 +1,132 @@
+# =============================================================================
+# Kora — .gitignore
+# =============================================================================
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Python ---
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+lib/
+lib64/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+
+# PyInstaller
+*.spec
+
+# Installer / pip logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual environments
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Unit test / coverage reports
+.pytest_cache/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ruff
+.ruff_cache/
+
+# pyenv / python version pin (commit this file if you want to pin the version)
+# .python-version
+
+# --- Node / frontend (web/) ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.next/
+.out/
+.turbo/
+
+# --- Bundler / CLI output ---
+.parcel-cache/
+.turbo/
+
+# --- IDEs ---
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# JetBrains / generic
+*.swp
+*.swo
+*~
+
+# --- uv ---
+# Lock file at workspace root. Un-commit/ignore as desired:
+#   for apps:  usually keep uv.lock out of repo (lock per app)
+#   for libs:  never commit uv.lock
+uv.lock
+
+# --- Misc ---
+*.log
+!**/examples/**/*.log

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kora-compliance"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kora-shared",
+    "kora-storage",
+    "tzdata>=2025.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kora_compliance"]
+

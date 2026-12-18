@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kora-providers"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "kora-shared",
+    "kora-storage",
+    "pipecat-ai[silero,deepgram,cartesia,elevenlabs,sarvam,tracing]==1.17.0",
+    "litellm==1.111.0",
+    "httpx==0.28.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kora_providers"]
+
